@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ChatGPT Simple Frontend</title>
+  <style>
+    #chatbox {
+      height: 300px;
+      width: 400px;
+      border: 1px solid #ccc;
+      overflow: auto;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-family: Arial, sans-serif;
+    }
+    #user_input {
+      width: 320px;
+      font-size: 16px;
+    }
+    button {
+      font-size: 16px;
+    }
+    .user-msg {
+      color: blue;
+      margin: 5px 0;
+    }
+    .bot-msg {
+      color: green;
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <h2>ChatGPT Clone Simple Frontend</h2>
+  <div id="chatbox"></div>
+  <input type="text" id="user_input" placeholder="Type your message..." autofocus />
+  <button onclick="sendChat()">Send</button>
+
+  <script>
+    async function sendChat() {
+      const input = document.getElementById('user_input');
+      const chatbox = document.getElementById('chatbox');
+      const text = input.value.trim();
+      if (!text) return;
+
+      // Show user message
+      chatbox.innerHTML += '<div class="user-msg"><b>You:</b> ' + text + '</div>';
+      input.value = '';
+
+      // Send POST request to backend /chat
+      try {
+        const response = await fetch('http://127.0.0.1:8000/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_input: text }),
+        });
+
+        const data = await response.json();
+        const botMsg = data.bot_response;
+
+        // Show bot response
+        chatbox.innerHTML += '<div class="bot-msg"><b>Bot:</b> ' + botMsg + '</div>';
+        chatbox.scrollTop = chatbox.scrollHeight;
+      } catch (error) {
+        chatbox.innerHTML += '<div style="color:red;">Error contacting backend</div>';
+      }
+    }
+
+    // Optional: Send message on Enter key press
+    document.getElementById('user_input').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') sendChat();
+    });
+  </script>
+</body>
+</html>
